@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Divisão App">
+<title>Divisão App</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Nunito','Helvetica Neue',Arial,sans-serif;background:#FFF5FB;color:#3D2C5A;min-height:100vh;overflow-x:hidden;user-select:none;-webkit-user-select:none;}
+input{-webkit-user-select:text!important;user-select:text!important;}
+
+.scr{display:none;flex-direction:column;min-height:100vh;padding:0 20px 36px;animation:fi .25s ease;}
+.scr.on{display:flex;}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px;}
+.logo{font-family:'Fredoka One','Arial Rounded MT Bold',cursive;font-size:22px;color:#9B5DE5;}
+.xp-wrap{flex:1;margin:0 12px;}
+.xp-lbl{font-size:11px;font-weight:700;color:#9B5DE5;margin-bottom:3px;}
+.xp-track{height:10px;background:#E8D5FF;border-radius:99px;overflow:hidden;}
+.xp-fill{height:100%;background:linear-gradient(90deg,#9B5DE5,#FF6BB3);border-radius:99px;transition:width .8s cubic-bezier(.34,1.56,.64,1);}
+.streak{display:flex;align-items:center;gap:3px;background:#FFD166;border-radius:99px;padding:4px 10px;font-size:13px;font-weight:800;color:#7A5000;}
+
+.card{background:#fff;border-radius:22px;box-shadow:0 6px 28px rgba(155,93,229,0.12);padding:18px 16px;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;width:100%;margin:14px 0;}
+.stat-card{background:#fff;border-radius:18px;padding:12px 6px;text-align:center;box-shadow:0 6px 28px rgba(155,93,229,0.12);}
+.stat-n{font-family:'Fredoka One',cursive;font-size:24px;color:#9B5DE5;}
+.stat-l{font-size:11px;color:#8B7BA8;font-weight:700;margin-top:2px;}
+
+.btn-p{width:100%;background:linear-gradient(135deg,#9B5DE5,#FF6BB3);color:#fff;border:none;border-radius:20px;font-family:'Fredoka One',cursive;font-size:22px;padding:16px;cursor:pointer;box-shadow:0 8px 22px rgba(155,93,229,0.38);transition:transform .12s;}
+.btn-p:active{transform:scale(0.97);}
+.btn-m{width:100%;background:linear-gradient(135deg,#06D6A0,#00B389);color:#fff;border:none;border-radius:20px;font-family:'Fredoka One',cursive;font-size:22px;padding:16px;cursor:pointer;box-shadow:0 8px 22px rgba(6,214,160,0.38);margin-top:10px;transition:transform .12s;}
+.btn-m:active{transform:scale(0.97);}
+.btn-back{background:#fff;border:none;border-radius:12px;width:40px;height:40px;font-size:20px;cursor:pointer;box-shadow:0 4px 12px rgba(155,93,229,0.14);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+
+/* UNLOCK TOAST */
+.unlock-banner{position:fixed;top:0;left:0;right:0;z-index:800;background:linear-gradient(135deg,#FFD166,#FF6BB3);color:#fff;font-family:'Fredoka One',cursive;font-size:18px;padding:16px 20px;text-align:center;transform:translateY(-100%);transition:transform .5s cubic-bezier(.34,1.56,.64,1);}
+.unlock-banner.show{transform:translateY(0);}
+
+/* DIVISOR BADGES on Home */
+.badges-wrap{width:100%;margin:0 0 6px;}
+.badges-title{font-size:11px;font-weight:800;color:#8B7BA8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;text-align:center;}
+.badges-grid{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;}
+.badge{width:46px;height:46px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Fredoka One',cursive;font-size:15px;font-weight:normal;transition:all .3s;}
+.badge.locked{background:#F0EDF6;color:#C4B8D8;border:2px dashed #D8CEEE;}
+.badge.active{background:linear-gradient(135deg,#E8D5FF,#FFD6EC);color:#9B5DE5;border:2px solid #9B5DE5;box-shadow:0 3px 10px rgba(155,93,229,0.2);}
+.badge.mastered{background:linear-gradient(135deg,#9B5DE5,#FF6BB3);color:#fff;border:2px solid transparent;box-shadow:0 4px 12px rgba(155,93,229,0.35);}
+.badge-sub{font-size:9px;font-weight:800;margin-top:1px;opacity:.8;}
+
+/* PROGRESS bar inside exercise */
+.diff-pill{display:inline-block;background:#E8D5FF;color:#9B5DE5;border-radius:99px;font-size:11px;font-weight:800;padding:3px 10px;margin-bottom:8px;}
+
+
+/* CHALLENGE MODE */
+.timer-bar-wrap{width:100%;height:8px;background:#E8D5FF;border-radius:99px;overflow:hidden;margin-bottom:14px;}
+.timer-bar-fill{height:100%;border-radius:99px;transition:width .1s linear;}
+.challenge-badge{background:linear-gradient(135deg,#FF6BB3,#9B5DE5);color:#fff;font-family:'Fredoka One',cursive;font-size:13px;padding:4px 14px;border-radius:99px;display:inline-block;margin-bottom:10px;}
+
+/* ACHIEVEMENTS screen */
+#scr-achievements{padding-top:0;}
+.ach-hdr{display:flex;align-items:center;gap:12px;padding:20px 0 14px;}
+.ach-hdr h2{font-family:'Fredoka One',cursive;font-size:21px;color:#9B5DE5;font-weight:normal;}
+.ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.ach-card{background:#fff;border-radius:18px;padding:14px 12px;text-align:center;box-shadow:0 4px 16px rgba(155,93,229,0.10);position:relative;transition:transform .2s;}
+.ach-card.unlocked{border:2px solid #9B5DE5;}
+.ach-card.locked{opacity:.5;filter:grayscale(.6);}
+.ach-icon{font-size:34px;margin-bottom:6px;}
+.ach-name{font-family:'Fredoka One',cursive;font-size:14px;color:#3D2C5A;font-weight:normal;}
+.ach-desc{font-size:11px;color:#8B7BA8;font-weight:600;margin-top:3px;line-height:1.4;}
+.ach-new{position:absolute;top:-8px;right:-8px;background:#FF6BB3;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;}
+
+/* ONBOARD */
+#scr-onboard{align-items:center;padding-top:28px;}
+.ob-bubble{background:#fff;border-radius:22px;box-shadow:0 6px 28px rgba(155,93,229,0.12);padding:18px;margin-bottom:18px;position:relative;width:100%;}
+.ob-bubble::before{content:'';position:absolute;top:-13px;left:50%;transform:translateX(-50%);border:13px solid transparent;border-bottom-color:#fff;border-top:0;}
+.ob-bubble h2{font-family:'Fredoka One',cursive;font-size:20px;color:#9B5DE5;margin-bottom:5px;font-weight:normal;}
+.ob-bubble p{font-size:14px;color:#8B7BA8;font-weight:600;line-height:1.5;}
+.ob-lbl{font-size:13px;font-weight:800;color:#3D2C5A;margin:0 0 7px;}
+.ob-inp{width:100%;font-family:'Fredoka One',cursive;font-size:24px;text-align:center;color:#9B5DE5;border:3px solid #E8D5FF;border-radius:16px;padding:11px 14px;background:#fff;outline:none;transition:border-color .2s;margin-bottom:4px;display:block;}
+.ob-inp:focus{border-color:#9B5DE5;}
+.ob-hint{font-size:11px;color:#8B7BA8;font-weight:600;margin-bottom:13px;text-align:center;}
+.ob-div{border:none;border-top:2px dashed #E8D5FF;margin:13px 0;}
+
+/* HOME */
+#scr-home{align-items:center;}
+.greeting{text-align:center;margin-top:18px;}
+.greeting h1{font-family:'Fredoka One',cursive;font-size:27px;color:#9B5DE5;font-weight:normal;line-height:1.2;}
+.greeting p{font-size:14px;color:#8B7BA8;margin-top:5px;font-weight:600;}
+.avatar-wrap{cursor:pointer;margin:14px auto 6px;position:relative;display:inline-block;}
+.lv-badge{position:absolute;top:6px;right:0;background:#FFD166;border-radius:99px;padding:3px 9px;font-family:'Fredoka One',cursive;font-size:13px;color:#7A5000;}
+.parent-link{margin-top:13px;font-size:13px;color:#8B7BA8;font-weight:700;cursor:pointer;text-decoration:underline;}
+
+/* EXERCISE */
+#scr-exercise{padding-top:0;}
+.ex-hdr{display:flex;align-items:center;gap:12px;padding:16px 0 0;}
+.dots{display:flex;gap:6px;align-items:center;}
+.dot{width:10px;height:10px;border-radius:50%;background:#E8D5FF;transition:all .3s;}
+.dot.done{background:#06D6A0;transform:scale(1.2);}
+.dot.active{background:#9B5DE5;transform:scale(1.3);}
+.prob-card{background:#fff;border-radius:22px;box-shadow:0 6px 28px rgba(155,93,229,0.12);padding:26px 16px 22px;margin:16px 0 14px;text-align:center;position:relative;}
+.prob-card.shake{animation:shk .4s ease;}
+@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.prob-ctx{font-size:14px;color:#8B7BA8;font-weight:700;margin-bottom:12px;background:#E8D5FF;border-radius:11px;padding:9px 13px;line-height:1.5;text-align:left;display:none;}
+.prob-ctx.show{display:block;}
+.prob-math{font-family:'Fredoka One',cursive;font-size:50px;color:#3D2C5A;line-height:1;margin:8px 0;}
+.ans-slot{color:#9B5DE5;border-bottom:4px solid #9B5DE5;min-width:58px;display:inline-block;padding:0 5px;}
+.fb{position:absolute;top:-17px;left:50%;transform:translateX(-50%);color:#fff;font-family:'Fredoka One',cursive;font-size:16px;padding:5px 18px;border-radius:99px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;}
+.fb.show{opacity:1;transform:translateX(-50%) translateY(-8px);}
+.fb.ok{background:#06D6A0;}
+.fb.wrong{background:#FF6B6B;}
+
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:340px;margin:0 auto;width:100%;}
+.num-btn{background:#fff;border:2.5px solid #E8D5FF;border-radius:18px;font-family:'Fredoka One',cursive;font-size:28px;color:#3D2C5A;padding:15px 8px;cursor:pointer;box-shadow:0 3px 8px rgba(155,93,229,0.09);transition:transform .1s,background .1s;}
+.num-btn:active{transform:scale(0.91);background:#E8D5FF;}
+.num-btn.del{font-size:21px;color:#FF6B6B;border-color:#FFD6D6;}
+.num-btn.ok{background:linear-gradient(135deg,#9B5DE5,#FF6BB3);color:#fff;border:none;font-size:21px;box-shadow:0 5px 16px rgba(155,93,229,0.38);}
+.num-btn.ok:active{transform:scale(0.94);}
+
+/* RESULT */
+#scr-result{align-items:center;padding-top:0;}
+.res-title{font-family:'Fredoka One',cursive;font-size:33px;margin-top:32px;text-align:center;font-weight:normal;}
+.stars-row{display:flex;gap:10px;margin:14px 0;}
+.star-ico{font-size:46px;opacity:0;transform:scale(0) rotate(-20deg);transition:all .4s cubic-bezier(.34,1.56,.64,1);}
+.star-ico.lit{opacity:1;transform:scale(1) rotate(0);}
+.xp-pill{background:#E8D5FF;border-radius:99px;padding:7px 22px;font-family:'Fredoka One',cursive;font-size:21px;color:#9B5DE5;margin:8px 0;}
+.insight-card{background:#fff;border-radius:18px;padding:14px 16px;margin:8px 0;width:100%;box-shadow:0 6px 28px rgba(155,93,229,0.12);}
+.insight-card h3{font-size:11px;color:#8B7BA8;font-weight:800;margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;}
+.insight-card p{font-size:14px;color:#3D2C5A;font-weight:600;line-height:1.5;}
+
+/* PARENT */
+.parent-hdr{display:flex;align-items:center;gap:12px;padding:20px 0 14px;}
+.parent-hdr h2{font-family:'Fredoka One',cursive;font-size:21px;color:#9B5DE5;font-weight:normal;}
+.rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px;}
+.rep-card{background:#fff;border-radius:18px;padding:14px;box-shadow:0 6px 28px rgba(155,93,229,0.12);}
+.rep-card h4{font-size:11px;color:#8B7BA8;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;}
+.rep-card .big{font-family:'Fredoka One',cursive;font-size:28px;color:#9B5DE5;}
+.rep-card .sub{font-size:12px;color:#8B7BA8;font-weight:600;}
+.d-row{display:flex;align-items:center;gap:9px;margin-bottom:9px;}
+.d-lbl{font-size:13px;font-weight:800;color:#3D2C5A;min-width:44px;}
+.d-track{flex:1;height:12px;background:#E8D5FF;border-radius:99px;overflow:hidden;}
+.d-fill{height:100%;border-radius:99px;transition:width .9s ease;}
+.d-pct{font-size:12px;font-weight:700;color:#8B7BA8;min-width:32px;text-align:right;}
+.sug-box{background:linear-gradient(135deg,#E8D5FF,#FFD6EC);border-radius:18px;padding:16px;margin-bottom:14px;}
+.sug-box h3{font-family:'Fredoka One',cursive;font-size:17px;color:#9B5DE5;margin-bottom:7px;font-weight:normal;}
+.sug-box p{font-size:14px;color:#3D2C5A;font-weight:600;line-height:1.5;}
+.hist-item{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid #E8D5FF;}
+
+/* LOADING */
+#loading{position:fixed;top:0;left:0;right:0;bottom:0;background:#FFF5FB;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .35s;}
+#loading.hide{opacity:0;pointer-events:none;}
+
+/* TOAST */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(16px);background:#3D2C5A;color:#fff;border-radius:99px;padding:9px 22px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:all .28s;z-index:999;white-space:nowrap;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* CONFETTI */
+#conf{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:200;overflow:hidden;}
+.cp{position:absolute;animation:cf 2s ease-in forwards;}
+@keyframes cf{0%{transform:translateY(-10px) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+.bounce{animation:bob 1.7s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="bounce">
+    <svg width="130" height="130" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="148" rx="50" ry="42" fill="#FFD6EC"/>
+      <polygon points="52,78 34,28 76,62" fill="#FF6BB3"/><polygon points="148,78 166,28 124,62" fill="#FF6BB3"/>
+      <polygon points="55,75 42,40 72,62" fill="#FFD6EC"/><polygon points="145,75 158,40 128,62" fill="#FFD6EC"/>
+      <circle cx="100" cy="95" r="52" fill="#FFD6EC"/>
+      <ellipse cx="68" cy="106" rx="12" ry="8" fill="#FF6BB3" opacity="0.3"/><ellipse cx="132" cy="106" rx="12" ry="8" fill="#FF6BB3" opacity="0.3"/>
+      <circle cx="80" cy="88" r="13" fill="white"/><circle cx="120" cy="88" r="13" fill="white"/>
+      <circle cx="82" cy="90" r="8" fill="#3D2C5A"/><circle cx="122" cy="90" r="8" fill="#3D2C5A"/>
+      <circle cx="85" cy="87" r="3" fill="white"/><circle cx="125" cy="87" r="3" fill="white"/>
+      <ellipse cx="100" cy="105" rx="6" ry="4" fill="#FF6BB3"/>
+      <path d="M89,112 Q100,120 111,112" stroke="#FF6BB3" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <line x1="28" y1="102" x2="86" y2="106" stroke="#C490B0" stroke-width="1.5"/><line x1="28" y1="110" x2="86" y2="110" stroke="#C490B0" stroke-width="1.5"/>
+      <line x1="114" y1="106" x2="172" y2="102" stroke="#C490B0" stroke-width="1.5"/><line x1="114" y1="110" x2="172" y2="110" stroke="#C490B0" stroke-width="1.5"/>
+      <path d="M74,72 Q100,84 126,72 Q100,64 74,72Z" fill="#9B5DE5"/><circle cx="100" cy="74" r="8" fill="#FFD166"/>
+      <ellipse cx="56" cy="155" rx="16" ry="10" fill="#FFD6EC" transform="rotate(-20,56,155)"/>
+      <ellipse cx="144" cy="155" rx="16" ry="10" fill="#FFD6EC" transform="rotate(20,144,155)"/>
+    </svg>
+  </div>
+  <div style="font-family:'Fredoka One',cursive;font-size:21px;color:#9B5DE5;margin-top:14px;">Carregando...</div>
+</div>
+
+<div id="toast"></div>
+<div id="conf"></div>
+<div class="unlock-banner" id="unlock-banner">🎉 Novo divisor desbloqueado!</div>
+
+<!-- CAT SVG TEMPLATE (reused inline) -->
+<template id="cat-tpl">
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="100" cy="148" rx="50" ry="42" fill="#FFD6EC"/>
+  <polygon points="52,78 34,28 76,62" fill="#FF6BB3"/><polygon points="148,78 166,28 124,62" fill="#FF6BB3"/>
+  <polygon points="55,75 42,40 72,62" fill="#FFD6EC"/><polygon points="145,75 158,40 128,62" fill="#FFD6EC"/>
+  <circle cx="100" cy="95" r="52" fill="#FFD6EC"/>
+  <ellipse cx="68" cy="106" rx="12" ry="8" fill="#FF6BB3" opacity="0.3"/><ellipse cx="132" cy="106" rx="12" ry="8" fill="#FF6BB3" opacity="0.3"/>
+  <circle cx="80" cy="88" r="13" fill="white"/><circle cx="120" cy="88" r="13" fill="white"/>
+  <circle cx="82" cy="90" r="8" fill="#3D2C5A"/><circle cx="122" cy="90" r="8" fill="#3D2C5A"/>
+  <circle cx="85" cy="87" r="3" fill="white"/><circle cx="125" cy="87" r="3" fill="white"/>
+  <ellipse cx="100" cy="105" rx="6" ry="4" fill="#FF6BB3"/>
+  <path d="M89,112 Q100,120 111,112" stroke="#FF6BB3" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <line x1="28" y1="102" x2="86" y2="106" stroke="#C490B0" stroke-width="1.5"/><line x1="28" y1="110" x2="86" y2="110" stroke="#C490B0" stroke-width="1.5"/>
+  <line x1="114" y1="106" x2="172" y2="102" stroke="#C490B0" stroke-width="1.5"/><line x1="114" y1="110" x2="172" y2="110" stroke="#C490B0" stroke-width="1.5"/>
+  <path d="M74,72 Q100,84 126,72 Q100,64 74,72Z" fill="#9B5DE5"/><circle cx="100" cy="74" r="8" fill="#FFD166"/>
+  <ellipse cx="56" cy="155" rx="16" ry="10" fill="#FFD6EC" transform="rotate(-20,56,155)"/>
+  <ellipse cx="144" cy="155" rx="16" ry="10" fill="#FFD6EC" transform="rotate(20,144,155)"/>
+</svg>
+</template>
+
+
+<!-- ACHIEVEMENTS -->
+<div class="scr" id="scr-achievements">
+  <div class="ach-hdr">
+    <button class="btn-back" onclick="show('home');updateHome();">←</button>
+    <h2>🏆 Minhas Conquistas</h2>
+  </div>
+  <div class="ach-grid" id="ach-grid"></div>
+</div>
+
+<!-- ONBOARD -->
+<div class="scr" id="scr-onboard">
+  <div class="bounce" style="margin:0 auto 6px;width:148px;height:148px;" id="ob-cat"></div>
+  <div class="ob-bubble">
+    <h2>Oi! Eu sou sua nova amiga! 🐱</h2>
+    <p>Vamos aprender divisão juntas e nos divertir muito! Me conta seu nome e me dá um nome também, tá?</p>
+  </div>
+  <div style="width:100%;">
+    <div class="ob-lbl">Qual é o seu nome?</div>
+    <input class="ob-inp" id="inp-player" type="text" placeholder="Ex: Liz" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div class="ob-hint">Este nome vai aparecer nas saudações 💜</div>
+    <hr class="ob-div">
+    <div class="ob-lbl">Como você quer me chamar?</div>
+    <input class="ob-inp" id="inp-pet" type="text" placeholder="Ex: Mia, Luna, Estrela..." maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div class="ob-hint">Esse é o meu nome — escolha um que você amar! 🐾</div>
+    <button class="btn-p" id="btn-ob" style="margin-top:10px;opacity:.4;pointer-events:none;" onclick="finishOnboard()">Vamos começar! ✨</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="scr" id="scr-home">
+  <div class="topbar">
+    <div class="logo">Divisão App ✨</div>
+    <div class="xp-wrap">
+      <div class="xp-lbl" id="xp-lbl">XP: 0 / 100</div>
+      <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+    </div>
+    <div class="streak">🔥<span id="streak-n">0</span></div>
+  </div>
+  <div class="greeting">
+    <h1 id="greet-h">Olá! 👋</h1>
+    <p id="greet-p">Pronta para aprender?</p>
+  </div>
+  <div class="avatar-wrap bounce" onclick="avatarTap()" style="width:185px;height:185px;">
+    <div class="lv-badge" id="lv-badge">Nv1</div>
+    <div id="home-cat" style="width:185px;height:185px;"></div>
+  </div>
+  <div class="badges-wrap" style="margin-top:10px;">
+    <div class="badges-title">Meu progresso</div>
+    <div class="badges-grid" id="badges-grid"></div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-n" id="st-sess">0</div><div class="stat-l">Sessões</div></div>
+    <div class="stat-card"><div class="stat-n" id="st-pct">—</div><div class="stat-l">Acertos</div></div>
+    <div class="stat-card"><div class="stat-n" id="st-stars">⭐0</div><div class="stat-l">Estrelas</div></div>
+  </div>
+  <button class="btn-p" onclick="startSession()" style="margin-top:18px;">▶ Jogar Agora!</button>
+  <button class="btn-m" id="btn-challenge" onclick="startChallenge()" style="margin-top:10px;display:none;">⚡ Modo Desafio</button>
+  <div class="parent-link" onclick="showParent()">👨‍👩‍👧 Área dos Pais</div>
+  <div class="parent-link" onclick="showAchievements()" style="color:#FF6BB3;">🏆 Minhas Conquistas</div>
+</div>
+
+<!-- EXERCISE -->
+<div class="scr" id="scr-exercise" style="padding-top:0;">
+  <div class="ex-hdr">
+    <button class="btn-back" onclick="show('home');updateHome();">←</button>
+    <div class="dots" id="dots"></div>
+  </div>
+  <div class="timer-bar-wrap" id="timer-bar-wrap" style="display:none;"><div class="timer-bar-fill" id="timer-bar-fill" style="width:100%;background:#9B5DE5;"></div></div>
+  <div class="prob-card" id="prob-card">
+    <div class="fb" id="fb"></div>
+    <div class="prob-ctx" id="prob-ctx"></div>
+    <div class="challenge-badge" id="challenge-badge" style="display:none;">⚡ Modo Desafio</div>
+    <div class="diff-pill" id="diff-pill">Nível: Fácil</div>
+    <div class="prob-math">
+      <span id="p-div">12</span> ÷ <span id="p-sor">3</span> = <span class="ans-slot" id="p-ans">?</span>
+    </div>
+  </div>
+  <div class="numpad">
+    <button class="num-btn" onclick="np(1)">1</button>
+    <button class="num-btn" onclick="np(2)">2</button>
+    <button class="num-btn" onclick="np(3)">3</button>
+    <button class="num-btn" onclick="np(4)">4</button>
+    <button class="num-btn" onclick="np(5)">5</button>
+    <button class="num-btn" onclick="np(6)">6</button>
+    <button class="num-btn" onclick="np(7)">7</button>
+    <button class="num-btn" onclick="np(8)">8</button>
+    <button class="num-btn" onclick="np(9)">9</button>
+    <button class="num-btn del" onclick="nd()">⌫</button>
+    <button class="num-btn" onclick="np(0)">0</button>
+    <button class="num-btn ok" onclick="checkAns()">✓ OK</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="scr" id="scr-result" style="align-items:center;padding-top:0;">
+  <h1 class="res-title" id="res-title">Incrível! 🎉</h1>
+  <div class="stars-row">
+    <div class="star-ico" id="s0">⭐</div>
+    <div class="star-ico" id="s1">⭐</div>
+    <div class="star-ico" id="s2">⭐</div>
+  </div>
+  <div class="bounce" style="width:148px;height:148px;" id="res-cat"></div>
+  <div class="xp-pill" id="xp-pill">+30 XP</div>
+  <div class="insight-card">
+    <h3 id="ins-title">✨ O que a Luna achou</h3>
+    <p id="ins-txt">Você foi incrível!</p>
+  </div>
+  <button class="btn-m" onclick="show('home');updateHome();">Voltar para o início 🏠</button>
+</div>
+
+<!-- PARENT -->
+<div class="scr" id="scr-parent">
+  <div class="parent-hdr">
+    <button class="btn-back" onclick="show('home');updateHome();">←</button>
+    <h2>👩‍👧 Painel dos Pais</h2>
+  </div>
+  <div class="rep-grid">
+    <div class="rep-card"><h4>Sessões</h4><div class="big" id="p-sess">0</div><div class="sub">desde o início</div></div>
+    <div class="rep-card"><h4>Acertos</h4><div class="big" id="p-acc">—</div><div class="sub">taxa geral</div></div>
+    <div class="rep-card"><h4>Estrelas</h4><div class="big" id="p-stars">0</div><div class="sub">total</div></div>
+    <div class="rep-card"><h4>Sequência</h4><div class="big" id="p-streak">0🔥</div><div class="sub">dias seguidos</div></div>
+  </div>
+  <div class="card" style="margin-bottom:14px;">
+    <div style="font-size:11px;color:#8B7BA8;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:11px;">Desempenho por divisor</div>
+    <div id="d-bars"><p style="font-size:13px;color:#8B7BA8;font-weight:600;">Nenhuma sessão ainda.</p></div>
+  </div>
+  <div class="sug-box">
+    <h3>📋 Foco para a próxima sessão</h3>
+    <p id="sug-txt">Complete uma sessão para ver sugestões!</p>
+  </div>
+  <div class="card">
+    <div style="font-size:11px;color:#8B7BA8;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:11px;">Histórico</div>
+    <div id="hist-list"><p style="font-size:13px;color:#8B7BA8;font-weight:600;">Nenhuma sessão ainda.</p></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// STATE & PERSISTENCE
+// ══════════════════════════════════════════
+const KEY = 'mlv5';
+// UNLOCK GROUPS: each group unlocks when ALL divisors in previous reach >= UNLOCK_THRESHOLD
+const UNLOCK_THRESHOLD = 0.75; // 75% accuracy over min sessions
+const MIN_SESSIONS_TO_UNLOCK = 3; // minimum exercises per divisor before evaluating
+
+const DIVISOR_GROUPS = [
+  [2, 3],        // Group 1 — always unlocked
+  [4, 5],        // Group 2
+  [6, 7],        // Group 3
+  [8, 9, 10],    // Group 4
+];
+
+let ST = {
+  xp:0, level:1, streak:0, lastDate:null,
+  sessions:0, totalStars:0,
+  history:[],
+  divisorStats:{},   // {"2":{correct:0,total:0}}
+  playerName:'', petName:'',
+  unlockedGroups: 1,
+  challengeUnlocked: false,
+  achievements: {}   // {id: {date, new:false}}
+};
+
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){}
+}
+function load(){
+  try{
+    const r = localStorage.getItem(KEY);
+    if(r){ const p=JSON.parse(r); ST={...ST,...p}; }
+  }catch(e){}
+}
+
+// ══════════════════════════════════════════
+// CAT SVG INJECT
+// ══════════════════════════════════════════
+function injectCat(id){
+  const tpl = document.getElementById('cat-tpl');
+  const el  = document.getElementById(id);
+  if(el && tpl) el.innerHTML = tpl.innerHTML;
+}
+
+// ══════════════════════════════════════════
+// SCREENS
+// ══════════════════════════════════════════
+function show(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById('scr-'+id).classList.add('on');
+  window.scrollTo(0,0);
+}
+function showParent(){ updateParent(); show('parent'); }
+
+// ══════════════════════════════════════════
+// LOADING
+// ══════════════════════════════════════════
+function hideLoader(){
+  const l=document.getElementById('loading');
+  l.classList.add('hide');
+  setTimeout(()=>l.style.display='none', 380);
+}
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+let _tt;
+function toast(m){
+  const t=document.getElementById('toast');
+  t.textContent=m; t.classList.add('show');
+  clearTimeout(_tt); _tt=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// ══════════════════════════════════════════
+// CONFETTI
+// ══════════════════════════════════════════
+function confetti(){
+  const w=document.getElementById('conf'); w.innerHTML='';
+  const cols=['#FF6BB3','#9B5DE5','#FFD166','#06D6A0','#4CC9F0','#FF6B6B'];
+  for(let i=0;i<55;i++){
+    const p=document.createElement('div'); p.className='cp';
+    const c=cols[i%cols.length], sz=6+Math.random()*8;
+    p.style.cssText=`left:${Math.random()*100}%;top:-10px;width:${sz}px;height:${sz}px;background:${c};border-radius:${Math.random()>.5?'50%':'2px'};animation-delay:${Math.random()*.8}s;animation-duration:${1.4+Math.random()}s;`;
+    w.appendChild(p);
+  }
+  setTimeout(()=>w.innerHTML='',3500);
+}
+
+// ══════════════════════════════════════════
+// ONBOARDING
+// ══════════════════════════════════════════
+function checkOB(){
+  const ok = document.getElementById('inp-player').value.trim().length>=2 &&
+             document.getElementById('inp-pet').value.trim().length>=2;
+  const b=document.getElementById('btn-ob');
+  b.style.opacity=ok?'1':'0.4';
+  b.style.pointerEvents=ok?'all':'none';
+}
+document.getElementById('inp-player').addEventListener('input',checkOB);
+document.getElementById('inp-pet').addEventListener('input',checkOB);
+
+function finishOnboard(){
+  ST.playerName = document.getElementById('inp-player').value.trim();
+  ST.petName    = document.getElementById('inp-pet').value.trim();
+  save();
+  confetti();
+  setTimeout(()=>{ updateHome(); show('home'); }, 400);
+}
+
+// ══════════════════════════════════════════
+// HOME
+// ══════════════════════════════════════════
+const SUBS=['Pronta para mais um desafio?','Sua gatinha te está esperando!','Vamos aprender divisão juntas!','Você está indo muito bem!'];
+function updateHome(){
+  const xpLv=ST.xp%100;
+  document.getElementById('xp-lbl').textContent=`XP: ${ST.xp} / ${ST.level*100}`;
+  document.getElementById('xp-fill').style.width=xpLv+'%';
+  document.getElementById('streak-n').textContent=ST.streak;
+  document.getElementById('lv-badge').textContent=`Nv${ST.level}`;
+  document.getElementById('st-sess').textContent=ST.sessions;
+  document.getElementById('st-stars').textContent='⭐'+ST.totalStars;
+  const h=ST.history;
+  const tot=h.reduce((a,x)=>a+x.exercises.length,0);
+  const ok=h.reduce((a,x)=>a+x.exercises.filter(e=>e.correct).length,0);
+  document.getElementById('st-pct').textContent=tot>0?Math.round(ok/tot*100)+'%':'—';
+  const hr=new Date().getHours(), n=ST.playerName||'Princesa';
+  document.getElementById('greet-h').textContent=hr<12?`Bom dia, ${n}! ☀️`:hr<18?`Boa tarde, ${n}! 🌤️`:`Boa noite, ${n}! 🌙`;
+  document.getElementById('greet-p').textContent=SUBS[Math.floor(Math.random()*SUBS.length)];
+  renderBadges();
+  const chalBtn = document.getElementById('btn-challenge');
+  if(chalBtn) chalBtn.style.display = ST.unlockedGroups >= DIVISOR_GROUPS.length ? 'block' : 'none';
+}
+function avatarTap(){ toast(`🐱 Miau, ${ST.playerName||'amiga'}! Vamos jogar!`); }
+
+// ══════════════════════════════════════════
+// ADAPTIVE EXERCISE ENGINE (100% local)
+// ══════════════════════════════════════════
+
+// All possible exercises with context strings
+const CONTEXTS = {
+  2: [
+    'Você tem {D} balas para dividir igualmente entre 2 amigas. Quantas cada uma recebe?',
+    'Uma caixa tem {D} biscoitos para 2 crianças. Quantos biscoitos cada uma come?',
+    '{D} figurinhas divididas entre 2 colegas. Quantas cada um fica?',
+  ],
+  3: [
+    'Você tem {D} adesivos para dividir entre 3 amigas. Quantas cada uma recebe?',
+    '3 crianças vão dividir {D} balinhas igualmente. Quantas balinhas cada uma ganha?',
+    'Uma professora tem {D} lápis para dividir em 3 grupos. Quantos lápis cada grupo recebe?',
+  ],
+  4: [
+    '4 amigos vão dividir {D} figurinhas. Quantas cada um recebe?',
+    'Uma pizza tem {D} fatias para 4 pessoas. Quantas fatias cada um come?',
+    '{D} bombons divididos entre 4 crianças. Quantos cada criança ganha?',
+  ],
+  5: [
+    '5 amigas vão dividir {D} moedas igualmente. Quantas cada uma recebe?',
+    'Você tem {D} figurinhas para 5 colegas. Quantas cada um recebe?',
+    '{D} balas divididas entre 5 crianças. Quantas cada uma ganha?',
+  ],
+  6: [
+    '6 amigos encontraram {D} moedas e vão dividir igual. Quantas cada um fica?',
+    '{D} biscoitos para 6 crianças. Quantos cada uma come?',
+    'Uma caixa tem {D} lápis para 6 grupos. Quantos em cada grupo?',
+  ],
+  7: [
+    '7 times receberam {D} medalhas igualmente. Quantas medalhas cada time ganhou?',
+    '{D} adesivos para dividir entre 7 colegas. Quantos cada um recebe?',
+    'Você tem {D} balas para 7 amigos. Quantas cada um ganha?',
+  ],
+  8: [
+    '8 crianças vão dividir {D} figurinhas. Quantas cada uma recebe?',
+    '{D} bombons divididos entre 8 amigos. Quantos cada um ganha?',
+    'Uma fazenda tem {D} ovos para 8 famílias. Quantos ovos cada família recebe?',
+  ],
+  9: [
+    '9 alunos dividem {D} balas igualmente. Quantas cada um recebe?',
+    '{D} lápis de cor para 9 grupos. Quantos em cada grupo?',
+    'Você tem {D} figurinhas para 9 colegas. Quantas cada um ganha?',
+  ],
+  10: [
+    '10 crianças dividem {D} moedas igualmente. Quantas cada uma recebe?',
+    'Uma fazenda tem {D} galinhas em 10 galinheiros iguais. Quantas em cada um?',
+    '{D} balas divididas entre 10 amigos. Quantas cada um ganha?',
+  ],
+};
+
+// Dividend ranges per difficulty level
+const RANGES = {
+  easy:   { min:1, max:5  },  // quotients 1-5
+  medium: { min:3, max:8  },  // quotients 3-8
+  hard:   { min:5, max:12 },  // quotients 5-12
+};
+
+// ── UNLOCK SYSTEM ──────────────────────────────────────────
+function getUnlockedDivisors(){
+  const divs = [];
+  for(let g=0; g<ST.unlockedGroups && g<DIVISOR_GROUPS.length; g++){
+    DIVISOR_GROUPS[g].forEach(d=>divs.push(d));
+  }
+  return divs;
+}
+
+function checkAndUnlock(){
+  // Check if current group is mastered → unlock next
+  if(ST.unlockedGroups >= DIVISOR_GROUPS.length) return null; // all unlocked
+  const currentGroup = DIVISOR_GROUPS[ST.unlockedGroups - 1];
+  const allMastered = currentGroup.every(d=>{
+    const s = ST.divisorStats[String(d)];
+    return s && s.total >= MIN_SESSIONS_TO_UNLOCK && (s.correct/s.total) >= UNLOCK_THRESHOLD;
+  });
+  if(allMastered){
+    ST.unlockedGroups++;
+    save();
+    return DIVISOR_GROUPS[ST.unlockedGroups - 1]; // return newly unlocked group
+  }
+  return null;
+}
+
+function showUnlockBanner(newDivisors){
+  const banner = document.getElementById('unlock-banner');
+  banner.textContent = '🎉 Desbloqueado: divisão por ' + newDivisors.join(' e ') + '!';
+  banner.classList.add('show');
+  setTimeout(()=>banner.classList.remove('show'), 3500);
+}
+
+// ── BADGE RENDER ────────────────────────────────────────────
+function renderBadges(){
+  const grid = document.getElementById('badges-grid');
+  if(!grid) return;
+  const unlocked = getUnlockedDivisors();
+  grid.innerHTML = '';
+  [2,3,4,5,6,7,8,9,10].forEach(d=>{
+    const isUnlocked = unlocked.includes(d);
+    const s = ST.divisorStats[String(d)];
+    const pct = s&&s.total>0 ? s.correct/s.total : 0;
+    const isMastered = isUnlocked && s && s.total>=MIN_SESSIONS_TO_UNLOCK && pct>=UNLOCK_THRESHOLD;
+    const div = document.createElement('div');
+    let cls = 'badge ' + (isMastered?'mastered':isUnlocked?'active':'locked');
+    div.className = cls;
+    const icon = isMastered ? '⭐' : isUnlocked ? '÷'+d : '🔒';
+    const sub  = isMastered ? '÷'+d : isUnlocked ? Math.round(pct*100)+'%' : '';
+    div.innerHTML = `<div>${icon}</div><div class="badge-sub">${sub}</div>`;
+    if(!isUnlocked) div.title = 'Bloqueado';
+    grid.appendChild(div);
+  });
+}
+
+// ── DIFFICULTY & EXERCISE GENERATION ───────────────────────
+function getDifficulty(divisor){
+  const s = ST.divisorStats[String(divisor)];
+  if(!s || s.total < 2) return 'easy';
+  const pct = s.correct / s.total;
+  if(pct >= 0.85) return 'hard';
+  if(pct >= 0.55) return 'medium';
+  return 'easy';
+}
+
+function makeExercise(divisor, withContext){
+  const diff  = getDifficulty(divisor);
+  const range = RANGES[diff];
+  const quot  = range.min + Math.floor(Math.random()*(range.max - range.min + 1));
+  const dividend = divisor * quot;
+  let context = '';
+  if(withContext){
+    const pool = CONTEXTS[divisor] || CONTEXTS[2];
+    const tpl  = pool[Math.floor(Math.random()*pool.length)];
+    context = tpl.replace('{D}', dividend);
+  }
+  return { dividend, divisor, context, diff };
+}
+
+function pickDivisors(){
+  const unlocked = getUnlockedDivisors();
+  const stats    = ST.divisorStats;
+
+  // Score each unlocked divisor: lower accuracy = higher priority
+  // Newly unlocked (no data) get priority 0.4 so they appear but aren't overwhelming
+  const scored = unlocked.map(d=>{
+    const s   = stats[String(d)];
+    const acc = s && s.total >= 2 ? s.correct/s.total : 0.4;
+    return { d, score: acc + Math.random()*0.08 };
+  }).sort((a,b)=>a.score - b.score);
+
+  // Focus: worst 3 (or fewer if not enough unlocked)
+  const take = Math.min(3, scored.length);
+  const focus = scored.slice(0, take).map(x=>x.d);
+  const rest  = scored.slice(take).map(x=>x.d).sort(()=>Math.random()-.5).slice(0,2);
+  return [...new Set([...focus, ...rest])];
+}
+
+function generateExercises(){
+  const divisors = pickDivisors();
+  const exs = [];
+
+  // 3 simple + 3 with context, each using focus divisors
+  divisors.slice(0,3).forEach(d => exs.push(makeExercise(d, false)));
+  divisors.slice(0,3).forEach(d => exs.push(makeExercise(d, true)));
+
+  // Shuffle context exercises for variety
+  for(let i=exs.length-1; i>2; i--){
+    const j = 3 + Math.floor(Math.random()*(i-2));
+    [exs[i], exs[j]] = [exs[j], exs[i]];
+  }
+  return exs;
+}
+
+// ══════════════════════════════════════════
+// FEEDBACK MESSAGES (local, no AI)
+// ══════════════════════════════════════════
+function buildChildMessage(results, petName){
+  const ok  = results.filter(r=>r.correct).length;
+  const tot = results.length;
+  const pct = ok/tot;
+  const name = petName || 'Luna';
+
+  if(pct===1)   return `Perfeito! Você acertou tudo! ${name} está muito orgulhosa de você! 🌟`;
+  if(pct>=0.83) return `Quase perfeito! Você foi incrível hoje, ${name} te dá um abraço! 🎉`;
+  if(pct>=0.67) return `Muito bem! Você está melhorando a cada dia. Continue assim! 💜`;
+  if(pct>=0.5)  return `Bom esforço! Alguns ficaram difíceis, mas você não desistiu. Que orgulho! 💪`;
+  return `Não desanime! Todo mundo erra quando está aprendendo. ${name} acredita em você! 🐱`;
+}
+
+function buildParentSuggestion(){
+  const stats  = ST.divisorStats;
+  const unlocked = getUnlockedDivisors();
+  const weak   = Object.entries(stats)
+    .filter(([d,s])=>unlocked.includes(+d) && s.total>=2 && s.correct/s.total<0.65)
+    .sort(([,a],[,b])=>(a.correct/a.total)-(b.correct/b.total))
+    .map(([d])=>d);
+
+  const nextGroup = ST.unlockedGroups < DIVISOR_GROUPS.length ? DIVISOR_GROUPS[ST.unlockedGroups] : null;
+  const nextStr   = nextGroup ? ` Próximo desbloqueio: ÷${nextGroup.join(' e ÷')} (acerte 75% nos divisores atuais).` : ' Todos os divisores estão desbloqueados!';
+
+  if(weak.length===0) return `Ótimo desempenho nos divisores desbloqueados!${nextStr}`;
+  if(weak.length===1) return `Dedique atenção à divisão por ${weak[0]}. Use objetos físicos para tornar mais concreto.${nextStr}`;
+  return `Foco nos divisores ${weak.slice(0,3).join(', ')}. Pratique a tabuada correspondente.${nextStr}`;
+}
+
+
+// ══════════════════════════════════════════
+// ACHIEVEMENTS
+// ══════════════════════════════════════════
+const ACHIEVEMENTS = [
+  { id:'first_session',  icon:'🐣', name:'Primeira Sessão',    desc:'Complete sua primeira sessão',          check: ()=> ST.sessions >= 1 },
+  { id:'perfect',        icon:'💎', name:'Perfeita!',           desc:'Acerte todos os exercícios de uma sessão', check: ()=> ST.history.some(h=>h.accuracy===100) },
+  { id:'streak3',        icon:'🔥', name:'3 Dias Seguidos',     desc:'Jogue 3 dias seguidos',                 check: ()=> ST.streak >= 3 },
+  { id:'streak7',        icon:'🌟', name:'Uma Semana!',         desc:'Jogue 7 dias seguidos',                 check: ()=> ST.streak >= 7 },
+  { id:'sessions10',     icon:'🎯', name:'10 Sessões',          desc:'Complete 10 sessões',                   check: ()=> ST.sessions >= 10 },
+  { id:'stars10',        icon:'⭐', name:'Colecionadora',       desc:'Ganhe 10 estrelas no total',            check: ()=> ST.totalStars >= 10 },
+  { id:'group2',         icon:'🔓', name:'Grupo 2 Desbloq.',   desc:'Desbloqueie divisão por 4 e 5',         check: ()=> ST.unlockedGroups >= 2 },
+  { id:'group3',         icon:'🚀', name:'Grupo 3 Desbloq.',   desc:'Desbloqueie divisão por 6 e 7',         check: ()=> ST.unlockedGroups >= 3 },
+  { id:'group4',         icon:'👑', name:'Mestra da Divisão',  desc:'Desbloqueie todos os divisores',         check: ()=> ST.unlockedGroups >= 4 },
+  { id:'challenge1',     icon:'⚡', name:'Aceitou o Desafio',  desc:'Complete o Modo Desafio pela 1ª vez',   check: ()=> (ST.achievements['challenge1']||ST.challengeWon) },
+  { id:'speed',          icon:'💨', name:'Super Rápida!',      desc:'Acerte 3 seguidos sem errar no desafio',check: ()=> ST.speedRecord >= 3 },
+  { id:'allmaster',      icon:'🏆', name:'Campeã Total',       desc:'Domine todos os 9 divisores',           check: ()=> [2,3,4,5,6,7,8,9,10].every(d=>{ const s=ST.divisorStats[String(d)]; return s&&s.total>=3&&s.correct/s.total>=0.75; }) },
+];
+
+function checkAchievements(){
+  let newOnes = [];
+  ACHIEVEMENTS.forEach(a=>{
+    if(!ST.achievements[a.id] && a.check()){
+      ST.achievements[a.id] = { date: new Date().toLocaleDateString('pt-BR'), isNew: true };
+      newOnes.push(a);
+    }
+  });
+  if(newOnes.length){ save(); newOnes.forEach(a=>showAchievementBanner(a)); }
+}
+
+function showAchievementBanner(a){
+  const b = document.getElementById('unlock-banner');
+  b.textContent = a.icon + ' Nova conquista: ' + a.name + '!';
+  b.classList.add('show');
+  setTimeout(()=>b.classList.remove('show'), 3500);
+}
+
+function showAchievements(){
+  const grid = document.getElementById('ach-grid');
+  grid.innerHTML = '';
+  ACHIEVEMENTS.forEach(a=>{
+    const got = ST.achievements[a.id];
+    const div = document.createElement('div');
+    div.className = 'ach-card ' + (got ? 'unlocked' : 'locked');
+    var icoEl=document.createElement('div'); icoEl.className='ach-icon'; icoEl.textContent=got?a.icon:'🔒'; div.appendChild(icoEl);
+    var nmEl=document.createElement('div'); nmEl.className='ach-name'; nmEl.textContent=a.name; div.appendChild(nmEl);
+    var dsEl=document.createElement('div'); dsEl.className='ach-desc'; dsEl.textContent=got?(got.date||''):a.desc; div.appendChild(dsEl);
+    if(got&&got.isNew){var nwEl=document.createElement('div'); nwEl.className='ach-new'; nwEl.textContent='NOVO!'; div.appendChild(nwEl);}
+    if(got && got.isNew){
+      ST.achievements[a.id].isNew = false;
+      save();
+    }
+    grid.appendChild(div);
+  });
+  show('achievements');
+}
+
+// ══════════════════════════════════════════
+// CHALLENGE MODE
+// ══════════════════════════════════════════
+const CHALLENGE_TIME = 10; // seconds per question
+let chalTimer = null;
+let chalTimeLeft = CHALLENGE_TIME;
+let chalStreak = 0;
+
+function startChallenge(){
+  SES = { exercises: generateChallengeExercises(), current:0, results:[], input:'' };
+  SES.isChallenge = true;
+  chalStreak = 0;
+  show('exercise');
+  document.getElementById('challenge-badge').style.display = 'inline-block';
+  document.getElementById('timer-bar-wrap').style.display = 'block';
+  renderEx();
+  startTimer();
+}
+
+function generateChallengeExercises(){
+  // All divisors, bigger numbers (hard difficulty forced)
+  const all = [2,3,4,5,6,7,8,9,10];
+  const exs = [];
+  for(let i=0;i<8;i++){
+    const d = all[Math.floor(Math.random()*all.length)];
+    const quot = 6 + Math.floor(Math.random()*7); // 6-12
+    exs.push({ dividend: d*quot, divisor: d, context:'', diff:'hard', challenge:true });
+  }
+  return exs;
+}
+
+function startTimer(){
+  chalTimeLeft = CHALLENGE_TIME;
+  clearInterval(chalTimer);
+  const fill = document.getElementById('timer-bar-fill');
+  chalTimer = setInterval(()=>{
+    chalTimeLeft -= 0.1;
+    const pct = Math.max(0, chalTimeLeft/CHALLENGE_TIME*100);
+    if(fill){
+      fill.style.width = pct + '%';
+      fill.style.background = pct>50?'#9B5DE5':pct>25?'#FFD166':'#FF6B6B';
+    }
+    if(chalTimeLeft <= 0){
+      clearInterval(chalTimer);
+      // Time out = wrong answer
+      const ex = SES.exercises[SES.current];
+      SES.results.push({...ex, answer:-1, correct:false});
+      chalStreak = 0;
+      const fb = document.getElementById('fb');
+      fb.textContent = '⏱ Tempo! Era ' + Math.round(ex.dividend/ex.divisor);
+      fb.className = 'fb wrong show';
+      setTimeout(()=>{ fb.className='fb'; SES.current++; if(SES.current>=SES.exercises.length) finishChallenge(); else { renderEx(); startTimer(); } }, 1000);
+    }
+  }, 100);
+}
+
+function finishChallenge(){
+  clearInterval(chalTimer);
+  document.getElementById('challenge-badge').style.display = 'none';
+  document.getElementById('timer-bar-wrap').style.display = 'none';
+
+  const ok = SES.results.filter(r=>r.correct).length;
+  const tot = SES.results.length;
+  const acc = Math.round(ok/tot*100);
+  const stars = acc>=90?3:acc>=62?2:1;
+  const xpG = stars*15 + ok*8; // more XP in challenge
+
+  ST.xp += xpG; ST.level = Math.floor(ST.xp/100)+1;
+  ST.sessions++; ST.totalStars += stars;
+  if(!ST.challengeWon && acc>=75) ST.challengeWon = true;
+  if(chalStreak > (ST.speedRecord||0)) ST.speedRecord = chalStreak;
+  ST.history.push({ date: new Date().toLocaleDateString('pt-BR'), exercises: SES.results, stars, accuracy:acc, challenge:true });
+  save();
+  checkAchievements();
+
+  show('result');
+  const titles=['Continua tentando! 💪','Boa no Desafio! 😄','Dominante! ⚡'];
+  document.getElementById('res-title').textContent = titles[stars-1];
+  document.getElementById('xp-pill').textContent = `+${xpG} XP (Desafio!)`;
+  document.getElementById('ins-title').textContent = '⚡ Resultado do Desafio';
+  document.getElementById('ins-txt').textContent = acc===100
+    ? 'PERFEITA no Modo Desafio! Você é incrível! 🏆'
+    : acc>=75 ? `${ok} de ${tot} certas! Você está voando! 🚀`
+    : `${ok} de ${tot} certas. Mais treino e você chega lá! 💜`;
+  ['s0','s1','s2'].forEach((id,i)=>{ document.getElementById(id).classList.remove('lit'); if(i<stars) setTimeout(()=>document.getElementById(id).classList.add('lit'),300+i*200); });
+  if(stars===3) setTimeout(confetti,350);
+}
+
+// ══════════════════════════════════════════
+// SESSION
+// ══════════════════════════════════════════
+let SES = { exercises:[], current:0, results:[], input:'' };
+
+function startSession(){
+  // Update streak
+  const today = new Date().toDateString();
+  const yest  = new Date(Date.now()-86400000).toDateString();
+  if(ST.lastDate===yest)        ST.streak++;
+  else if(ST.lastDate!==today)  ST.streak = ST.lastDate ? 0 : 1;
+  ST.lastDate = today;
+  save();
+
+  chalStreak = 0;
+  SES = { exercises: generateExercises(), current:0, results:[], input:'', isChallenge:false };
+  document.getElementById('challenge-badge').style.display='none';
+  document.getElementById('timer-bar-wrap').style.display='none';
+  show('exercise');
+  renderEx();
+}
+
+function renderEx(){
+  const ex = SES.exercises[SES.current];
+
+  // dots
+  const dc = document.getElementById('dots'); dc.innerHTML='';
+  SES.exercises.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='dot'+(i<SES.current?' done':i===SES.current?' active':'');
+    dc.appendChild(d);
+  });
+
+  document.getElementById('p-div').textContent = ex.dividend;
+  document.getElementById('p-sor').textContent = ex.divisor;
+  SES.input='';
+  document.getElementById('p-ans').textContent='?';
+
+  const ctx=document.getElementById('prob-ctx');
+  if(ex.context){ ctx.textContent=ex.context; ctx.classList.add('show'); }
+  else           { ctx.textContent=''; ctx.classList.remove('show'); }
+
+  const pill = document.getElementById('diff-pill');
+  if(pill){
+    const labels = {easy:'⭐ Iniciante', medium:'⭐⭐ Médio', hard:'⭐⭐⭐ Avançado'};
+    const colors = {easy:'#E8D5FF', medium:'#FFE8B0', hard:'#FFD6EC'};
+    const txtCol = {easy:'#9B5DE5', medium:'#C47A00', hard:'#D43A7A'};
+    const d = ex.diff || getDifficulty(ex.divisor);
+    pill.textContent = labels[d] || '⭐ Iniciante';
+    pill.style.background = colors[d] || colors.easy;
+    pill.style.color = txtCol[d] || txtCol.easy;
+  }
+
+  const fb=document.getElementById('fb');
+  fb.className='fb'; fb.textContent='';
+}
+
+function np(n){ if(SES.input.length<3){ SES.input+=n; document.getElementById('p-ans').textContent=SES.input; } }
+function nd(){  SES.input=SES.input.slice(0,-1); document.getElementById('p-ans').textContent=SES.input||'?'; }
+
+const OK_MSGS  = ['✓ Certo! 🌟','✓ Isso mesmo! 🎉','✓ Perfeita! ⭐','✓ Arrasou! 💜','✓ Show! 🐱'];
+function checkAns(){
+  if(!SES.input) return;
+  const ex  = SES.exercises[SES.current];
+  const ans = parseInt(SES.input);
+  const cor = ans === Math.round(ex.dividend/ex.divisor);
+  const fb  = document.getElementById('fb');
+
+  // Update divisor stats
+  const k = String(ex.divisor);
+  if(!ST.divisorStats[k]) ST.divisorStats[k]={correct:0,total:0};
+  ST.divisorStats[k].total++;
+  if(cor) ST.divisorStats[k].correct++;
+
+  SES.results.push({...ex, answer:ans, correct:cor});
+
+  if(cor){
+    chalStreak++;
+    fb.textContent = OK_MSGS[Math.floor(Math.random()*OK_MSGS.length)];
+    fb.className='fb ok show';
+    setTimeout(()=>{
+      fb.className='fb';
+      SES.current++;
+      if(SES.current>=SES.exercises.length){
+        if(SES.isChallenge){ clearInterval(chalTimer); finishChallenge(); }
+        else finishSession();
+      } else {
+        SES.input=''; renderEx();
+        if(SES.isChallenge) startTimer();
+      }
+    },900);
+  } else {
+    chalStreak=0;
+    fb.textContent = `✗ Era ${Math.round(ex.dividend/ex.divisor)}... Tente!`;
+    fb.className='fb wrong show';
+    const pc=document.getElementById('prob-card');
+    pc.classList.add('shake');
+    setTimeout(()=>{
+      fb.className='fb';
+      pc.classList.remove('shake');
+      SES.input='';
+      document.getElementById('p-ans').textContent='?';
+    },1200);
+  }
+}
+
+// ══════════════════════════════════════════
+// FINISH SESSION
+// ══════════════════════════════════════════
+function finishSession(){
+  const ok  = SES.results.filter(r=>r.correct).length;
+  const tot = SES.results.length;
+  const acc = Math.round(ok/tot*100);
+  const stars = acc>=90?3:acc>=60?2:1;
+  const xpG   = stars*10 + ok*5;
+
+  ST.xp     += xpG;
+  ST.level   = Math.floor(ST.xp/100)+1;
+  ST.sessions++;
+  ST.totalStars += stars;
+  ST.history.push({
+    date: new Date().toLocaleDateString('pt-BR'),
+    exercises: SES.results, stars, accuracy:acc
+  });
+  save();
+
+  // Check if a new group was unlocked
+  const newGroup = checkAndUnlock();
+  if(newGroup) setTimeout(()=>showUnlockBanner(newGroup), 1200);
+  setTimeout(checkAchievements, 400);
+
+  checkAchievements();
+  document.getElementById('challenge-badge').style.display='none';
+  document.getElementById('timer-bar-wrap').style.display='none';
+  show('result');
+  const titles=['Continue assim! 💪','Muito bem! 😄','Incrível! 🎉'];
+  document.getElementById('res-title').textContent = titles[stars-1];
+  document.getElementById('xp-pill').textContent   = `+${xpG} XP`;
+  document.getElementById('ins-title').textContent = `✨ O que ${ST.petName||'Luna'} achou`;
+  document.getElementById('ins-txt').textContent   = buildChildMessage(SES.results, ST.petName);
+
+  ['s0','s1','s2'].forEach((id,i)=>{
+    document.getElementById(id).classList.remove('lit');
+    if(i<stars) setTimeout(()=>document.getElementById(id).classList.add('lit'), 300+i*200);
+  });
+  if(stars===3) setTimeout(confetti,350);
+}
+
+// ══════════════════════════════════════════
+// PARENT PANEL
+// ══════════════════════════════════════════
+function updateParent(){
+  document.getElementById('p-sess').textContent   = ST.sessions;
+  document.getElementById('p-stars').textContent  = ST.totalStars;
+  document.getElementById('p-streak').textContent = ST.streak+'🔥';
+
+  const h=ST.history;
+  const tot=h.reduce((a,x)=>a+x.exercises.length,0);
+  const ok=h.reduce((a,x)=>a+x.exercises.filter(e=>e.correct).length,0);
+  document.getElementById('p-acc').textContent = tot>0?Math.round(ok/tot*100)+'%':'—';
+
+  // Divisor bars
+  const bars = document.getElementById('d-bars');
+  const divs = Object.keys(ST.divisorStats).sort((a,b)=>+a-+b);
+  if(!divs.length){
+    bars.innerHTML='<p style="font-size:13px;color:#8B7BA8;font-weight:600;">Nenhuma sessão ainda.</p>';
+  } else {
+    bars.innerHTML=divs.map(d=>{
+      const s=ST.divisorStats[d];
+      const p=Math.round(s.correct/s.total*100);
+      const c=p>=80?'#06D6A0':p>=50?'#FFD166':'#FF6B6B';
+      return `<div class="d-row"><div class="d-lbl">÷${d}</div><div class="d-track"><div class="d-fill" style="width:${p}%;background:${c};"></div></div><div class="d-pct">${p}%</div></div>`;
+    }).join('');
+  }
+
+  document.getElementById('sug-txt').textContent = buildParentSuggestion();
+
+  // History
+  const hist=document.getElementById('hist-list');
+  if(!ST.history.length){
+    hist.innerHTML='<p style="font-size:13px;color:#8B7BA8;font-weight:600;">Nenhuma sessão ainda.</p>';
+  } else {
+    hist.innerHTML=[...ST.history].reverse().slice(0,10).map(h=>{
+      const ok2=h.exercises.filter(e=>e.correct).length;
+      return `<div class="hist-item">
+        <div style="font-size:12px;color:#8B7BA8;font-weight:700;min-width:48px;">${h.date}</div>
+        <div>${'⭐'.repeat(h.stars)}</div>
+        <div style="flex:1;font-size:13px;font-weight:600;color:#3D2C5A;">${ok2}/${h.exercises.length} acertos</div>
+        <div style="font-size:14px;font-weight:800;color:#9B5DE5;">${h.accuracy}%</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+load();
+
+// Inject cat SVGs
+injectCat('ob-cat');
+injectCat('home-cat');
+injectCat('res-cat');
+
+// Start
+setTimeout(()=>{
+  hideLoader();
+  if(!ST.playerName){ show('onboard'); }
+  else { updateHome(); show('home'); }
+}, 700);
+</script>
+</body>
+</html>
